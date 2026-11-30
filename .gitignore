@@ -1,0 +1,15 @@
+# Audio & recorded mixes (avoid committing large or copyrighted files)
+*.mp3
+*.wav
+*.ogg
+*.flac
+*.aac
+*.m4a
+*.webm
+
+# OS & editor files
+Thumbs.db
+.DS_Store
+desktop.ini
+.vscode/
+.idea/

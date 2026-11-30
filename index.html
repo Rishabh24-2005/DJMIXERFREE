@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PULSE PRO // Cross-Style Web DJ</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>PULSE <span>PRO 4.2</span></h1>
+      </div>
+
+      <div class="phase-meter-wrap" title="Beat Phase Alignment (Top: Deck A, Bottom: Deck B)">
+        <span class="phase-label">PHASE</span>
+        <canvas id="phase-meter" width="180" height="26"></canvas>
+      </div>
+
+      <div class="master-spectrum-wrap">
+        <canvas id="master-spectrum" width="240" height="30"></canvas>
+      </div>
+
+      <div class="topbar-controls">
+        <button id="btn-quantize" class="btn-toggle" title="Snap Cues & Loops to Beatgrid">QUANT</button>
+        <button id="btn-rec" class="btn-rec" title="Record Master Mix">● REC</button>
+        <div class="master-gain-wrap">
+          <label for="master-volume">MASTER</label>
+          <input type="range" id="master-volume" min="0" max="1" step="0.01" value="0.85" />
+        </div>
+        <button id="btn-help" class="btn-ghost" title="Keyboard Shortcuts">?</button>
+      </div>
+    </header>
+
+    <!-- Parallel Stacked Zoomed Beatgrid + Overview Waveforms -->
+    <section class="waveforms-bar">
+      <div class="waveform-deck-row">
+        <span class="deck-badge deck-a-badge">A</span>
+        <canvas id="waveform-a" class="waveform-canvas overview-canvas"></canvas>
+      </div>
+      <div class="zoomed-stack">
+        <canvas id="zoomed-a" class="zoomed-canvas"></canvas>
+        <canvas id="zoomed-b" class="zoomed-canvas"></canvas>
+      </div>
+      <div class="waveform-deck-row">
+        <span class="deck-badge deck-b-badge">B</span>
+        <canvas id="waveform-b" class="waveform-canvas overview-canvas"></canvas>
+      </div>
+    </section>
+
+    <!-- Main Console -->
+    <main class="console">
+      <!-- DECK A -->
+      <section class="deck deck-a" id="deck-a" data-deck="A">
+        <div class="deck-header">
+          <div class="deck-title-group">
+            <span class="deck-badge deck-a-badge">A</span>
+            <div class="track-info">
+              <div class="track-name" id="track-name-a">No Track Loaded</div>
+              <div class="track-meta">
+                <span id="time-a">00:00.0 / 00:00.0</span>
+                <span class="bpm-pill" id="bpm-a">124.0 BPM</span>
+              </div>
+            </div>
+          </div>
+          <div class="load-actions">
+            <div class="stem-group" id="stem-a" title="1024-pt STFT Spectral Stem Engine">
+              <button class="stem-btn active" data-stem="normal">FULL</button>
+              <button class="stem-btn" data-stem="vocal">VOCAL</button>
+              <button class="stem-btn" data-stem="inst">INST</button>
+              <button class="stem-btn" data-stem="drums">DRUMS</button>
+              <button class="stem-btn" data-stem="bass">BASS</button>
+            </div>
+            <label class="btn-load" title="Load local audio file">
+              LOAD
+              <input type="file" id="file-a" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="deck-body">
+          <div class="jog-column">
+            <div class="jog-wrap">
+              <canvas id="jog-a" class="jog-canvas" width="200" height="200"></canvas>
+              <div class="jog-center-label">A</div>
+            </div>
+            <div class="transport-row">
+              <button class="btn-transport btn-cue" id="cue-a" title="Cue (Q)">CUE</button>
+              <button class="btn-transport btn-play" id="play-a" title="Play/Pause (W)">PLAY</button>
+              <button class="btn-transport btn-sync" id="sync-a" title="Sync BPM to Deck B">SYNC</button>
+            </div>
+          </div>
+
+          <div class="tempo-column">
+            <div class="tempo-readout" id="pitch-val-a">+0.0%</div>
+            <input type="range" class="vertical-fader pitch-fader" id="pitch-a" min="-16" max="16" step="0.1" value="0" title="Double-click to reset" />
+            <div class="nudge-row">
+              <button class="btn-mini" id="nudge-down-a" title="Nudge Slower">-</button>
+              <button class="btn-mini" id="pitch-reset-a" title="Reset Tempo">0%</button>
+              <button class="btn-mini" id="nudge-up-a" title="Nudge Faster">+</button>
+            </div>
+            <select id="pitch-range-a" class="range-select" title="Tempo Range">
+              <option value="8">±8%</option>
+              <option value="16" selected>±16%</option>
+              <option value="50">±50%</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 8-Pad Performance Section -->
+        <div class="pads-section">
+          <div class="pad-mode-tabs" id="pad-tabs-a">
+            <button class="pad-tab active" data-mode="cue">HOT CUE</button>
+            <button class="pad-tab" data-mode="loop">AUTO LOOP</button>
+            <button class="pad-tab" data-mode="roll">SLIP ROLL</button>
+            <button class="pad-tab" data-mode="sampler">SAMPLER</button>
+          </div>
+          <div class="pad-grid-8" id="pad-grid-a">
+            <button class="pad-btn" data-idx="0">1</button>
+            <button class="pad-btn" data-idx="1">2</button>
+            <button class="pad-btn" data-idx="2">3</button>
+            <button class="pad-btn" data-idx="3">4</button>
+            <button class="pad-btn" data-idx="4">5</button>
+            <button class="pad-btn" data-idx="5">6</button>
+            <button class="pad-btn" data-idx="6">7</button>
+            <button class="pad-btn" data-idx="7">8</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER MIXER & DUAL FX RACK -->
+      <section class="mixer">
+        <div class="mixer-channels">
+          <!-- Channel A -->
+          <div class="channel-strip" data-channel="A">
+            <div class="strip-label">CH A</div>
+            <div class="knob-control" data-param="gain-a" data-min="0" data-max="1.5" data-default="1" data-label="TRIM"></div>
+            <div class="eq-stack">
+              <div class="eq-row">
+                <div class="knob-control" data-param="high-a" data-min="-24" data-max="12" data-default="0" data-label="HIGH"></div>
+                <button class="btn-kill" id="kill-high-a" title="Kill High">K</button>
+              </div>
+              <div class="eq-row">
+                <div class="knob-control" data-param="mid-a" data-min="-24" data-max="12" data-default="0" data-label="MID"></div>
+                <button class="btn-kill" id="kill-mid-a" title="Kill Mid">K</button>
+              </div>
+              <div class="eq-row">
+                <div class="knob-control" data-param="low-a" data-min="-24" data-max="12" data-default="0" data-label="LOW"></div>
+                <button class="btn-kill" id="kill-low-a" title="Kill Low">K</button>
+              </div>
+            </div>
+            <div class="knob-control filter-knob" data-param="filter-a" data-min="-1" data-max="1" data-default="0" data-label="FILTER"></div>
+            <div class="fader-vu-row">
+              <input type="range" class="vertical-fader channel-fader" id="fader-a" min="0" max="1" step="0.01" value="1" />
+              <canvas id="vu-a" class="vu-canvas" width="12" height="104"></canvas>
+            </div>
+          </div>
+
+          <!-- Dual FX Rack + Master VU -->
+          <div class="center-fx-strip">
+            <div class="fx-unit">
+              <div class="strip-label">FX 1</div>
+              <select id="fx1-type" class="fx-select">
+                <option value="echo">Echo</option>
+                <option value="reverb">Reverb</option>
+                <option value="flanger">Flanger</option>
+                <option value="lofi">Lo-Fi</option>
+              </select>
+              <div class="fx-assign">
+                <button class="btn-fx-assign active" id="fx1-a">A</button>
+                <button class="btn-fx-assign" id="fx1-b">B</button>
+              </div>
+              <div class="fx-knobs-row">
+                <div class="knob-control small-knob" data-param="fx1-amt" data-min="0" data-max="1" data-default="0" data-label="WET"></div>
+                <div class="knob-control small-knob" data-param="fx1-prm" data-min="0" data-max="1" data-default="0.45" data-label="PRM"></div>
+              </div>
+            </div>
+
+            <div class="fx-unit">
+              <div class="strip-label">FX 2</div>
+              <select id="fx2-type" class="fx-select">
+                <option value="reverb" selected>Reverb</option>
+                <option value="echo">Echo</option>
+                <option value="flanger">Flanger</option>
+                <option value="lofi">Lo-Fi</option>
+              </select>
+              <div class="fx-assign">
+                <button class="btn-fx-assign" id="fx2-a">A</button>
+                <button class="btn-fx-assign active" id="fx2-b">B</button>
+              </div>
+              <div class="fx-knobs-row">
+                <div class="knob-control small-knob" data-param="fx2-amt" data-min="0" data-max="1" data-default="0" data-label="WET"></div>
+                <div class="knob-control small-knob" data-param="fx2-prm" data-min="0" data-max="1" data-default="0.5" data-label="PRM"></div>
+              </div>
+            </div>
+
+            <div class="master-vu-wrap">
+              <span class="strip-label">OUT</span>
+              <canvas id="vu-master" class="vu-canvas" width="20" height="72"></canvas>
+            </div>
+          </div>
+
+          <!-- Channel B -->
+          <div class="channel-strip" data-channel="B">
+            <div class="strip-label">CH B</div>
+            <div class="knob-control" data-param="gain-b" data-min="0" data-max="1.5" data-default="1" data-label="TRIM"></div>
+            <div class="eq-stack">
+              <div class="eq-row">
+                <div class="knob-control" data-param="high-b" data-min="-24" data-max="12" data-default="0" data-label="HIGH"></div>
+                <button class="btn-kill" id="kill-high-b" title="Kill High">K</button>
+              </div>
+              <div class="eq-row">
+                <div class="knob-control" data-param="mid-b" data-min="-24" data-max="12" data-default="0" data-label="MID"></div>
+                <button class="btn-kill" id="kill-mid-b" title="Kill Mid">K</button>
+              </div>
+              <div class="eq-row">
+                <div class="knob-control" data-param="low-b" data-min="-24" data-max="12" data-default="0" data-label="LOW"></div>
+                <button class="btn-kill" id="kill-low-b" title="Kill Low">K</button>
+              </div>
+            </div>
+            <div class="knob-control filter-knob" data-param="filter-b" data-min="-1" data-max="1" data-default="0" data-label="FILTER"></div>
+            <div class="fader-vu-row">
+              <canvas id="vu-b" class="vu-canvas" width="12" height="104"></canvas>
+              <input type="range" class="vertical-fader channel-fader" id="fader-b" min="0" max="1" step="0.01" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Crossfader -->
+        <div class="crossfader-section">
+          <div class="crossfader-header">
+            <span>A</span>
+            <select id="xfader-curve" class="curve-select" title="Crossfader Curve">
+              <option value="smooth">Smooth (Equal Power)</option>
+              <option value="linear">Linear</option>
+              <option value="cut">Sharp Cut</option>
+            </select>
+            <span>B</span>
+          </div>
+          <input type="range" id="crossfader" class="crossfader" min="-1" max="1" step="0.01" value="0" title="Double-click to center" />
+        </div>
+      </section>
+
+      <!-- DECK B -->
+      <section class="deck deck-b" id="deck-b" data-deck="B">
+        <div class="deck-header">
+          <div class="deck-title-group">
+            <span class="deck-badge deck-b-badge">B</span>
+            <div class="track-info">
+              <div class="track-name" id="track-name-b">No Track Loaded</div>
+              <div class="track-meta">
+                <span id="time-b">00:00.0 / 00:00.0</span>
+                <span class="bpm-pill" id="bpm-b">128.0 BPM</span>
+              </div>
+            </div>
+          </div>
+          <div class="load-actions">
+            <div class="stem-group" id="stem-b" title="1024-pt STFT Spectral Stem Engine">
+              <button class="stem-btn active" data-stem="normal">FULL</button>
+              <button class="stem-btn" data-stem="vocal">VOCAL</button>
+              <button class="stem-btn" data-stem="inst">INST</button>
+              <button class="stem-btn" data-stem="drums">DRUMS</button>
+              <button class="stem-btn" data-stem="bass">BASS</button>
+            </div>
+            <label class="btn-load" title="Load local audio file">
+              LOAD
+              <input type="file" id="file-b" accept="audio/*" hidden />
+            </label>
+          </div>
+        </div>
+
+        <div class="deck-body">
+          <div class="tempo-column">
+            <div class="tempo-readout" id="pitch-val-b">+0.0%</div>
+            <input type="range" class="vertical-fader pitch-fader" id="pitch-b" min="-16" max="16" step="0.1" value="0" title="Double-click to reset" />
+            <div class="nudge-row">
+              <button class="btn-mini" id="nudge-down-b" title="Nudge Slower">-</button>
+              <button class="btn-mini" id="pitch-reset-b" title="Reset Tempo">0%</button>
+              <button class="btn-mini" id="nudge-up-b" title="Nudge Faster">+</button>
+            </div>
+            <select id="pitch-range-b" class="range-select" title="Tempo Range">
+              <option value="8">±8%</option>
+              <option value="16" selected>±16%</option>
+              <option value="50">±50%</option>
+            </select>
+          </div>
+
+          <div class="jog-column">
+            <div class="jog-wrap">
+              <canvas id="jog-b" class="jog-canvas" width="200" height="200"></canvas>
+              <div class="jog-center-label">B</div>
+            </div>
+            <div class="transport-row">
+              <button class="btn-transport btn-cue" id="cue-b" title="Cue (O)">CUE</button>
+              <button class="btn-transport btn-play" id="play-b" title="Play/Pause (P)">PLAY</button>
+              <button class="btn-transport btn-sync" id="sync-b" title="Sync BPM to Deck A">SYNC</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8-Pad Performance Section -->
+        <div class="pads-section">
+          <div class="pad-mode-tabs" id="pad-tabs-b">
+            <button class="pad-tab active" data-mode="cue">HOT CUE</button>
+            <button class="pad-tab" data-mode="loop">AUTO LOOP</button>
+            <button class="pad-tab" data-mode="roll">SLIP ROLL</button>
+            <button class="pad-tab" data-mode="sampler">SAMPLER</button>
+          </div>
+          <div class="pad-grid-8" id="pad-grid-b">
+            <button class="pad-btn" data-idx="0">1</button>
+            <button class="pad-btn" data-idx="1">2</button>
+            <button class="pad-btn" data-idx="2">3</button>
+            <button class="pad-btn" data-idx="3">4</button>
+            <button class="pad-btn" data-idx="4">5</button>
+            <button class="pad-btn" data-idx="5">6</button>
+            <button class="pad-btn" data-idx="6">7</button>
+            <button class="pad-btn" data-idx="7">8</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Cross-Style Track Collection / Crate -->
+    <section class="crate-panel">
+      <div class="crate-toolbar">
+        <div class="crate-title">COLLECTION / CRATE</div>
+        <input type="text" id="crate-search" class="crate-search" placeholder="Filter tracks..." />
+        <label class="btn-load">
+          + ADD TRACKS
+          <input type="file" id="crate-files" accept="audio/*" multiple hidden />
+        </label>
+      </div>
+      <div class="crate-table-wrap">
+        <table class="crate-table">
+          <thead>
+            <tr>
+              <th>TRACK TITLE</th>
+              <th>BPM</th>
+              <th>DURATION</th>
+              <th>LOAD TO</th>
+            </tr>
+          </thead>
+          <tbody id="crate-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Shortcuts Modal -->
+  <div class="modal-backdrop" id="help-modal" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Keyboard Shortcuts & Pro Tips</h2>
+        <button id="close-help" class="btn-ghost">&times;</button>
+      </div>
+      <ul class="shortcut-list">
+        <li><span>Deck A Play / Pause</span><kbd>W</kbd></li>
+        <li><span>Deck A Cue</span><kbd>Q</kbd></li>
+        <li><span>Deck A Pads 1–4</span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></li>
+        <li><span>Deck B Play / Pause</span><kbd>P</kbd></li>
+        <li><span>Deck B Cue</span><kbd>O</kbd></li>
+        <li><span>Deck B Pads 1–4</span><kbd>7</kbd> <kbd>8</kbd> <kbd>9</kbd> <kbd>0</kbd></li>
+        <li><span>Crossfader Left / Center / Right</span><kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd></li>
+      </ul>
+      <p class="modal-tip">Tip: Use <b>QUANT</b> to snap cues &amp; loops to the beatgrid, <b>SLIP ROLL</b> for momentary stutter fills, and <b>● REC</b> to record &amp; download your live mix.</p>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
